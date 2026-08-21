@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather Assistant</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #74ebd5, #9face6);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 30px;
+    border-radius: 20px;
+    width: 380px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #fff;
+}
+
+input {
+    width: 85%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #4facfe;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #00f2fe;
+}
+
+.weather-card {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 15px;
+    min-height: 120px;
+}
+
+.loader {
+    display: none;
+    margin-top: 10px;
+    color: white;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🌤 Weather Assistant</h2>
+
+    <input type="text" id="cityInput" placeholder="Enter city or area">
+
+    <div>
+        <button onclick="getWeather()">Get Weather</button>
+        <button onclick="startVoice()">🎤 Speak</button>
+    </div>
+
+    <div class="loader" id="loader">⏳ Loading...</div>
+
+    <div id="result" class="weather-card">
+        <p>Enter a city to get weather</p>
+    </div>
+
+</div>
+
+<script>
+
+// ===============================
+// 🌤 GET WEATHER FUNCTION
+// ===============================
+async function getWeather() {
+
+    let city = document.getElementById("cityInput").value;
+
+    if (!city) {
+        city = "Hyderabad"; // default city
+    }
+
+    document.getElementById("loader").style.display = "block";
+
+    try {
+        let response = await fetch(`/api/weather/?city=${city}`);
+        let data = await response.json();
+
+        console.log("API RESPONSE:", data);
+
+        document.getElementById("loader").style.display = "none";
+
+        // error handling
+        if (data.error) {
+            document.getElementById("result").innerHTML =
+                `<p style="color:red;">${data.error}</p>`;
+            return;
+        }
+
+        // show result
+        document.getElementById("result").innerHTML = `
+            <h3>📍 ${data.city || "N/A"}</h3>
+            <p>🌡 Temperature: ${data.temperature ?? "N/A"} °C</p>
+            <p>💧 Humidity: ${data.humidity ?? "N/A"} %</p>
+            <p>🌥 Description: ${data.description || "N/A"}</p>
+        `;
+
+    } catch (error) {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("result").innerHTML =
+            `<p style="color:red;">Error fetching weather</p>`;
+    }
+}
+
+
+// ===============================
+// 🎤 VOICE INPUT FUNCTION
+// ===============================
+function startVoice() {
+
+    let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Speech Recognition not supported in this browser");
+        return;
+    }
+
+    let recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+
+    recognition.start();
+
+    recognition.onstart = function () {
+        document.getElementById("result").innerHTML =
+            "<p>🎤 Listening...</p>";
+    };
+
+    recognition.onresult = function (event) {
+        let text = event.results[0][0].transcript;
+        document.getElementById("cityInput").value = text;
+        getWeather(); // auto fetch
+    };
+
+    recognition.onerror = function () {
+        alert("Voice recognition error");
+    };
+}
+
+
+// ===============================
+// 🌍 AUTO LOAD DEFAULT CITY
+// ===============================
+window.onload = function () {
+    getWeather(); // default Hyderabad load
+};
+
+</script>
+
+</body>
+</html>
