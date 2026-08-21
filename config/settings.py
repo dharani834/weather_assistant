@@ -102,3 +102,5 @@ STATIC_URL = 'static/'
 
 # ---------------- WEATHER API KEY ----------------
 WEATHER_API_KEY = os.getenv("WEATHER_API_KEY")
+
+# Testing feature branch workflow
